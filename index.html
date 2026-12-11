@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda do Mestrado</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --text:#1d2330; --muted:#6b7385; --line:#e3e6ec;
+  --accent:#3b5bdb; --accent-soft:#e7ecff;
+  --danger:#d6336c; --danger-soft:#fde8ef; --warn:#e67700; --warn-soft:#fff3e0; --ok:#2b8a3e; --ok-soft:#e6f6ea;
+  --artigo:#7048e8; --leitura:#1c7ed6; --lista:#0ca678; --experimento:#e8590c; --outro:#868e96;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#13161c; --panel:#1b1f27; --text:#e6e9ef; --muted:#9099ab; --line:#2a303b;
+    --accent:#748ffc; --accent-soft:#252c45;
+    --danger:#f06595; --danger-soft:#3a1f2a; --warn:#ffa94d; --warn-soft:#3a2c1a; --ok:#69db7c; --ok-soft:#1d3323;
+    --artigo:#9775fa; --leitura:#4dabf7; --lista:#38d9a9; --experimento:#ff922b; --outro:#adb5bd;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header h1{font-size:20px;margin:0;font-weight:650;letter-spacing:-.01em}
+header .today{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:8px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{padding:4px 9px;font-size:12.5px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat .n{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:12.5px}
+.stat.danger .n{color:var(--danger)} .stat.warn .n{color:var(--warn)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
+.tabs button{border:0;background:transparent;padding:5px 12px;border-radius:6px;color:var(--muted)}
+.tabs button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 11px;font-size:12.5px;color:var(--muted)}
+.chip.on{color:var(--text);border-color:var(--text)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+input[type=search],select.f{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;min-width:0}
+input[type=search]{width:200px}
+.group{margin-bottom:22px}
+.group h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:650;display:flex;gap:8px;align-items:center}
+.group h2 .count{background:var(--line);border-radius:99px;padding:0 7px;font-size:11px;color:var(--text)}
+.group.overdue h2{color:var(--danger)}
+.list{display:flex;flex-direction:column;gap:8px}
+.task{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:11px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;box-shadow:var(--shadow)}
+.task.done{opacity:.6}
+.task.done .title{text-decoration:line-through}
+.check{width:20px;height:20px;border-radius:50%;border:2px solid var(--c);background:transparent;margin-top:1px;padding:0;display:grid;place-items:center;color:#fff;font-size:12px}
+.task.done .check{background:var(--c)}
+.title{font-weight:600;cursor:pointer}
+.title:hover{color:var(--accent)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:3px;align-items:center}
+.tag{font-size:11.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:5px;padding:1px 7px}
+.due{font-weight:600;white-space:nowrap;text-align:right;font-size:12.5px}
+.due small{display:block;font-weight:400;color:var(--muted)}
+.due.over{color:var(--danger)} .due.soon{color:var(--warn)}
+.prio{font-size:11.5px}
+.prio.alta{color:var(--danger)}
+.bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px;max-width:340px}
+.bar span{display:block;height:100%;background:var(--c);border-radius:9px}
+.subs{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.subs label{display:flex;gap:7px;align-items:center;font-size:13px;cursor:pointer}
+.subs input{accent-color:var(--c)}
+.subs .sdone{text-decoration:line-through;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:50px 20px;background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+.empty p{margin:0 0 12px}
+/* calendar */
+.cal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cal-head h2{margin:0;font-size:16px;min-width:170px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cal .dow{background:var(--panel);text-align:center;font-size:11.5px;color:var(--muted);padding:6px 0;font-weight:600}
+.cal .day{background:var(--panel);min-height:96px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.cal .day:hover{background:var(--accent-soft)}
+.cal .day.out{opacity:.4}
+.cal .num{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal .day.today .num{background:var(--accent);color:#fff;border-radius:99px;width:22px;height:22px;display:grid;place-items:center;font-weight:700}
+.cal .ev{font-size:11.5px;border-radius:4px;padding:1px 5px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--text);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.done{text-decoration:line-through;opacity:.55}
+/* modal */
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--panel);color:var(--text);width:min(560px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,12,18,.45)}
+dialog form{padding:20px}
+dialog h3{margin:0 0 14px;font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:12.5px;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;width:100%}
+.field textarea{min-height:64px;resize:vertical}
+.types{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.types label{border:1px solid var(--line);border-radius:8px;padding:7px;text-align:center;cursor:pointer;font-size:13px}
+.types input{display:none}
+.types input:checked+span{color:var(--c);font-weight:700}
+.types label:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.hint{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.actions .del{margin-right:auto;color:var(--danger)}
+.crows{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin-bottom:12px}
+.crow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.crow input,.cadd input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;width:100%}
+.crow .hint{white-space:nowrap}
+.cadd{display:grid;grid-template-columns:1fr auto;gap:8px}
+.btn.danger{color:var(--danger)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:720px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  input[type=search]{width:100%}
+  .cal .day{min-height:64px}
+  .cal .ev{font-size:0;height:6px;padding:0}
+  .grid2{grid-template-columns:1fr}
+  .types{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Agenda do Mestrado</h1>
+    <span class="today" id="todayLbl"></span>
+    <span class="spacer"></span>
+    <button class="btn small" id="coursesBtn">Disciplinas</button>
+    <button class="btn small ghost" id="exportBtn" title="Salvar backup em JSON">Exportar</button>
+    <button class="btn small ghost" id="importBtn" title="Restaurar de um backup JSON">Importar</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button class="btn primary" id="newBtn">+ Nova tarefa</button>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="toolbar">
+    <div class="tabs" id="tabs">
+      <button data-view="painel" class="on">Painel</button>
+      <button data-view="calendario">Calendário</button>
+      <button data-view="concluidas">Concluídas</button>
+    </div>
+    <div class="chips" id="typeChips"></div>
+    <span class="spacer"></span>
+    <select class="f" id="courseFilter"></select>
+    <input type="search" id="search" placeholder="Buscar…">
+  </div>
+
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h3 id="dlgTitle">Nova tarefa</h3>
+    <div class="field">
+      <label>Tipo</label>
+      <div class="types" id="typeRadios"></div>
+    </div>
+    <div class="field">
+      <label for="fTitle">Título</label>
+      <input id="fTitle" required placeholder="Ex.: Lista 4 — Mecânica Quântica II">
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="fCourse">Disciplina / projeto</label>
+        <select id="fCourse"></select>
+        <input id="fNewCourse" placeholder="Nome da nova disciplina" hidden style="margin-top:6px">
+      </div>
+      <div class="field">
+        <label for="fPrio">Prioridade</label>
+        <select id="fPrio"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option></select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="fDue">Prazo</label>
+        <input id="fDue" type="date" required>
+      </div>
+      <div class="field">
+        <label for="fTime">Horário (opcional)</label>
+        <input id="fTime" type="time">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="fHours">Horas estimadas</label>
+        <input id="fHours" type="number" min="0" step="0.5" placeholder="Ex.: 6">
+      </div>
+      <div class="field">
+        <label for="fProg">Progresso: <span id="progLbl">0%</span></label>
+        <input id="fProg" type="range" min="0" max="100" step="5" value="0">
+      </div>
+    </div>
+    <div class="field">
+      <label for="fSubs">Etapas / itens (um por linha)</label>
+      <textarea id="fSubs" placeholder="Exercício 1&#10;Exercício 2&#10;Exercício 3"></textarea>
+      <span class="hint">Se houver etapas, o progresso é calculado automaticamente a partir delas.</span>
+    </div>
+    <div class="field">
+      <label for="fNotes">Notas</label>
+      <textarea id="fNotes" placeholder="Referências, capítulos, links…"></textarea>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn ghost del" id="delBtn">Excluir</button>
+      <button type="button" class="btn" id="cancelBtn">Cancelar</button>
+      <button type="submit" class="btn primary">Salvar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="coursesDlg">
+  <form method="dialog" id="coursesForm">
+    <h3>Disciplinas</h3>
+    <p class="hint" style="margin:-6px 0 12px">Edite o nome direto no campo para renomear. Ao remover uma disciplina, as tarefas dela são mantidas, só que sem disciplina.</p>
+    <div class="crows" id="courseRows"></div>
+    <div class="cadd"><input id="cNew" placeholder="Nova disciplina (ex.: Teoria Quântica de Campos)"><button type="button" class="btn" id="cAddBtn">Adicionar</button></div>
+    <div class="actions" style="margin-top:14px"><button type="button" class="btn primary" id="cCloseBtn">Fechar</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const TYPES = {
+  artigo:  {label:'Artigo',   color:'var(--artigo)'},
+  leitura: {label:'Leitura',  color:'var(--leitura)'},
+  lista:   {label:'Lista de exercícios', short:'Lista', color:'var(--lista)'},
+  experimento: {label:'Montagem de experimento', short:'Experimento', color:'var(--experimento)'},
+  outro:   {label:'Outro',    color:'var(--outro)'},
+};
+const KEY = 'agenda-mestrado-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+const NATIVE = window.webkit?.messageHandlers?.store;
+const sortCourses = a => [...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'pt-BR'));
+const mergeCourses = (c, t) => sortCourses([...c, ...t.map(x=>x.course)]);
+let {tasks, courses} = load();
+let state = {view:'painel', types:new Set(), course:'', q:'', calMonth: startOfMonth(new Date())};
+let editingId = null;
+
+function load(){
+  let d = null;
+  if(window.__AGENDA_DATA__ !== undefined) d = window.__AGENDA_DATA__;
+  else { try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} }
+  if(Array.isArray(d)) d = {tasks:d};
+  d = d || {};
+  const t = Array.isArray(d.tasks) ? d.tasks : [];
+  return {tasks:t, courses: mergeCourses(Array.isArray(d.courses) ? d.courses : [], t)};
+}
+function save(){
+  const data = JSON.stringify({version:2, savedAt:new Date().toISOString(), tasks, courses});
+  if(NATIVE) NATIVE.postMessage(data); else { try { localStorage.setItem(KEY, data); } catch {} }
+  render();
+}
+
+// ---------- datas ----------
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parseYmd(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+function today0(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+function daysUntil(s){ return Math.round((parseYmd(s) - today0())/86400000); }
+function fmtDate(s){ return parseYmd(s).toLocaleDateString('pt-BR',{weekday:'short', day:'2-digit', month:'short'}); }
+function relLabel(n){
+  if(n<0) return n===-1 ? 'atrasada 1 dia' : `atrasada ${-n} dias`;
+  if(n===0) return 'hoje'; if(n===1) return 'amanhã';
+  return `em ${n} dias`;
+}
+function progress(t){
+  if(t.subs && t.subs.length) return Math.round(100*t.subs.filter(s=>s.done).length/t.subs.length);
+  return t.progress||0;
+}
+
+// ---------- filtros ----------
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  return tasks.filter(t =>
+    (!state.types.size || state.types.has(t.type)) &&
+    (!state.course || t.course === state.course) &&
+    (!q || (t.title+' '+(t.course||'')+' '+(t.notes||'')).toLowerCase().includes(q))
+  );
+}
+const byDue = (a,b) => (a.due+(a.time||'99')).localeCompare(b.due+(b.time||'99')) || ({alta:0,media:1,baixa:2}[a.prio]-({alta:0,media:1,baixa:2}[b.prio]));
+
+// ---------- render ----------
+function render(){
+  $('#todayLbl').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  renderStats(); renderFilters();
+  const main = $('#main');
+  if(state.view==='calendario') main.innerHTML = renderCalendar();
+  else if(state.view==='concluidas') main.innerHTML = renderDone();
+  else main.innerHTML = renderBoard();
+}
+
+function renderStats(){
+  const open = tasks.filter(t=>!t.done);
+  const over = open.filter(t=>daysUntil(t.due)<0).length;
+  const tod = open.filter(t=>daysUntil(t.due)===0).length;
+  const week = open.filter(t=>{const n=daysUntil(t.due); return n>=0 && n<=7;});
+  const hrs = week.reduce((s,t)=> s + (Number(t.hours)||0)*(1-progress(t)/100), 0);
+  $('#stats').innerHTML = `
+    <div class="stat ${over?'danger':''}"><div class="n">${over}</div><div class="l">Atrasadas</div></div>
+    <div class="stat ${tod?'warn':''}"><div class="n">${tod}</div><div class="l">Vencem hoje</div></div>
+    <div class="stat"><div class="n">${week.length}</div><div class="l">Próximos 7 dias</div></div>
+    <div class="stat"><div class="n">${hrs.toFixed(hrs%1?1:0)}h</div><div class="l">Trabalho restante (7 dias)</div></div>`;
+}
+
+function renderFilters(){
+  $('#typeChips').innerHTML = Object.entries(TYPES).map(([k,v]) =>
+    `<button class="chip ${state.types.has(k)?'on':''}" data-type="${k}"><i style="background:${v.color}"></i>${v.short||v.label}</button>`).join('');
+  if(state.course && !courses.includes(state.course)) state.course='';
+  $('#courseFilter').innerHTML = `<option value="">Todas as disciplinas</option>` + courses.map(c=>`<option value="${esc(c)}" ${c===state.course?'selected':''}>${esc(c)}</option>`).join('');
+}
+
+function taskCard(t){
+  const ty = TYPES[t.type]||TYPES.outro, n = daysUntil(t.due), p = progress(t);
+  const dueCls = t.done ? '' : n<0 ? 'over' : n<=2 ? 'soon' : '';
+  const subs = (t.subs||[]).length && !t.done ? `<ul class="subs">${t.subs.map((s,i)=>
+      `<li><label><input type="checkbox" data-sub="${t.id}:${i}" ${s.done?'checked':''}><span class="${s.done?'sdone':''}">${esc(s.text)}</span></label></li>`).join('')}</ul>` : '';
+  return `<div class="task ${t.done?'done':''}" style="--c:${ty.color}">
+    <button class="check" data-toggle="${t.id}" title="${t.done?'Reabrir':'Concluir'}">${t.done?'✓':''}</button>
+    <div>
+      <div class="title" data-edit="${t.id}">${esc(t.title)}</div>
+      <div class="meta">
+        <span class="tag">${ty.short||ty.label}</span>
+        ${t.course?`<span>${esc(t.course)}</span>`:''}
+        ${t.prio==='alta'?'<span class="prio alta">● prioridade alta</span>':''}
+        ${t.hours?`<span>~${t.hours}h</span>`:''}
+        ${p&&!t.done?`<span>${p}%</span>`:''}
+      </div>
+      ${!t.done && (p || t.subs?.length) ? `<div class="bar"><span style="width:${p}%"></span></div>`:''}
+      ${subs}
+    </div>
+    <div class="due ${dueCls}">${t.done?'concluída':relLabel(n)}<small>${fmtDate(t.due)}${t.time?' · '+t.time:''}</small></div>
+  </div>`;
+}
+
+function renderBoard(){
+  if(!tasks.length) return `<div class="empty"><p>Nenhuma tarefa ainda.</p>
+    <button class="btn primary" data-act="new">+ Criar primeira tarefa</button>
+    <button class="btn" data-act="sample">Carregar exemplos</button></div>`;
+  const open = filtered().filter(t=>!t.done).sort(byDue);
+  const groups = [
+    ['Atrasadas','overdue', t=>daysUntil(t.due)<0],
+    ['Hoje','', t=>daysUntil(t.due)===0],
+    ['Próximos 7 dias','', t=>{const n=daysUntil(t.due); return n>=1&&n<=7;}],
+    ['Próximas semanas','', t=>{const n=daysUntil(t.due); return n>7&&n<=30;}],
+    ['Mais adiante','', t=>daysUntil(t.due)>30],
+  ];
+  const html = groups.map(([name,cls,fn])=>{
+    const items = open.filter(fn); if(!items.length) return '';
+    return `<section class="group ${cls}"><h2>${name}<span class="count">${items.length}</span></h2><div class="list">${items.map(taskCard).join('')}</div></section>`;
+  }).join('');
+  return html || `<div class="empty"><p>Nada pendente com esses filtros. 🎉</p></div>`;
+}
+
+function renderDone(){
+  const done = filtered().filter(t=>t.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+  if(!done.length) return `<div class="empty"><p>Nenhuma tarefa concluída ainda.</p></div>`;
+  return `<div class="list">${done.map(taskCard).join('')}</div>`;
+}
+
+function renderCalendar(){
+  const m = state.calMonth, first = new Date(m), start = new Date(first);
+  start.setDate(1 - ((first.getDay()+6)%7)); // semana começa na segunda
+  const items = filtered(), tdy = ymd(new Date());
+  let cells = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d = new Date(start); d.setDate(start.getDate()+i); const k = ymd(d);
+    if(i===35 && d.getMonth()!==m.getMonth()) break;
+    const evs = items.filter(t=>t.due===k).sort(byDue);
+    cells += `<div class="day ${d.getMonth()!==m.getMonth()?'out':''} ${k===tdy?'today':''}" data-day="${k}">
+      <span class="num">${d.getDate()}</span>
+      ${evs.map(t=>`<div class="ev ${t.done?'done':''}" style="--c:${(TYPES[t.type]||TYPES.outro).color}" data-edit="${t.id}" title="${esc(t.title)}">${esc(t.title)}</div>`).join('')}
+    </div>`;
+  }
+  let label = m.toLocaleDateString('pt-BR',{month:'long', year:'numeric'});
+  label = label.charAt(0).toUpperCase() + label.slice(1);
+  return `<div class="cal-head">
+      <button class="btn small" data-cal="-1">‹</button><h2>${label}</h2><button class="btn small" data-cal="1">›</button>
+      <button class="btn small ghost" data-cal="0">Hoje</button>
+      <span class="hint">Clique num dia para criar uma tarefa com esse prazo.</span>
+    </div><div class="cal">${cells}</div>`;
+}
+
+// ---------- modal ----------
+$('#typeRadios').innerHTML = Object.entries(TYPES).map(([k,v]) =>
+  `<label style="--c:${v.color}"><input type="radio" name="type" value="${k}"><span>${v.short||v.label}</span></label>`).join('');
+
+function openDialog(t, presetDate){
+  editingId = t?.id || null;
+  $('#dlgTitle').textContent = t ? 'Editar tarefa' : 'Nova tarefa';
+  $('#delBtn').style.display = t ? '' : 'none';
+  const type = t?.type || [...state.types][0] || 'lista';
+  document.querySelector(`#typeRadios input[value="${type}"]`).checked = true;
+  $('#fTitle').value = t?.title || '';
+  fillCourseSelect(t ? (t.course||'') : state.course);
+  $('#fPrio').value = t?.prio || 'media';
+  $('#fDue').value = t?.due || presetDate || ymd(new Date(Date.now()+7*86400000));
+  $('#fTime').value = t?.time || '';
+  $('#fHours').value = t?.hours || '';
+  $('#fProg').value = t?.progress || 0; $('#progLbl').textContent = ($('#fProg').value)+'%';
+  $('#fSubs').value = (t?.subs||[]).map(s=>(s.done?'[x] ':'')+s.text).join('\n');
+  $('#fNotes').value = t?.notes || '';
+  $('#dlg').showModal(); $('#fTitle').focus();
+}
+function fillCourseSelect(sel){
+  $('#fCourse').innerHTML = `<option value="">— Sem disciplina —</option>` +
+    courses.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('') + `<option value="__new">+ Nova disciplina…</option>`;
+  $('#fCourse').value = courses.includes(sel) ? sel : '';
+  $('#fNewCourse').hidden = true; $('#fNewCourse').value = '';
+}
+$('#fCourse').onchange = e => { const n = e.target.value==='__new'; $('#fNewCourse').hidden = !n; if(n) $('#fNewCourse').focus(); };
+$('#fProg').oninput = e => $('#progLbl').textContent = e.target.value+'%';
+$('#cancelBtn').onclick = () => $('#dlg').close();
+$('#delBtn').onclick = () => {
+  const t = tasks.find(x=>x.id===editingId);
+  if(t && confirm(`Excluir "${t.title}"?`)){ tasks = tasks.filter(x=>x.id!==editingId); $('#dlg').close(); save(); toast('Tarefa excluída'); }
+};
+$('#form').onsubmit = e => {
+  e.preventDefault();
+  const subs = $('#fSubs').value.split('\n').map(l=>l.trim()).filter(Boolean)
+    .map(l => /^\[x\]\s*/i.test(l) ? {text:l.replace(/^\[x\]\s*/i,''), done:true} : {text:l, done:false});
+  const data = {
+    type: document.querySelector('#typeRadios input:checked').value,
+    title: $('#fTitle').value.trim(), course: resolveFormCourse(), prio: $('#fPrio').value,
+    due: $('#fDue').value, time: $('#fTime').value, hours: $('#fHours').value ? Number($('#fHours').value) : null,
+    progress: Number($('#fProg').value), subs, notes: $('#fNotes').value.trim(),
+  };
+  if(!data.title || !data.due) return;
+  if(editingId){ Object.assign(tasks.find(x=>x.id===editingId), data); toast('Tarefa atualizada'); }
+  else { tasks.push({id:uid(), done:false, createdAt:new Date().toISOString(), ...data}); toast('Tarefa criada'); }
+  $('#dlg').close(); save();
+};
+
+function resolveFormCourse(){
+  if($('#fCourse').value !== '__new') return $('#fCourse').value;
+  const name = $('#fNewCourse').value.trim(); if(!name) return '';
+  const existing = courses.find(c=>c.toLowerCase()===name.toLowerCase());
+  if(existing) return existing;
+  courses = sortCourses([...courses, name]); return name;
+}
+
+// ---------- disciplinas ----------
+function renderCourseRows(){
+  $('#courseRows').innerHTML = courses.length ? courses.map((c,i)=>{
+    const n = tasks.filter(t=>t.course===c).length;
+    return `<div class="crow"><input value="${esc(c)}" data-rename="${i}" aria-label="Nome da disciplina">
+      <span class="hint">${n} ${n===1?'tarefa':'tarefas'}</span>
+      <button type="button" class="btn small ghost danger" data-cdel="${i}">Remover</button></div>`;
+  }).join('') : '<p class="hint">Nenhuma disciplina cadastrada.</p>';
+}
+function renameCourse(oldName, newName, input){
+  newName = newName.trim();
+  if(!newName || newName===oldName){ input.value = oldName; return; }
+  const clash = courses.find(c=>c!==oldName && c.toLowerCase()===newName.toLowerCase());
+  if(clash){
+    if(!confirm(`Já existe "${clash}". Juntar "${oldName}" com ela?`)){ input.value = oldName; return; }
+    newName = clash;
+  }
+  tasks.forEach(t=>{ if(t.course===oldName) t.course = newName; });
+  courses = sortCourses(courses.map(c=>c===oldName?newName:c));
+  if(state.course===oldName) state.course = newName;
+  save(); renderCourseRows(); toast('Disciplina renomeada');
+}
+function deleteCourse(name){
+  const n = tasks.filter(t=>t.course===name).length;
+  if(!confirm(n ? `Remover "${name}"? ${n===1?'A tarefa dela ficará':`As ${n} tarefas dela ficarão`} sem disciplina.` : `Remover "${name}"?`)) return;
+  tasks.forEach(t=>{ if(t.course===name) t.course=''; });
+  courses = courses.filter(c=>c!==name);
+  save(); renderCourseRows(); toast('Disciplina removida');
+}
+function addCourse(){
+  const name = $('#cNew').value.trim(); if(!name) return;
+  if(courses.some(c=>c.toLowerCase()===name.toLowerCase())){ toast('Essa disciplina já existe'); return; }
+  courses = sortCourses([...courses, name]); $('#cNew').value='';
+  save(); renderCourseRows(); toast('Disciplina adicionada'); $('#cNew').focus();
+}
+$('#coursesBtn').onclick = () => { renderCourseRows(); $('#coursesDlg').showModal(); $('#cNew').focus(); };
+$('#cCloseBtn').onclick = () => $('#coursesDlg').close();
+$('#cAddBtn').onclick = addCourse;
+$('#coursesForm').onsubmit = e => e.preventDefault();
+$('#courseRows').addEventListener('change', e => { const i=e.target.dataset.rename; if(i!==undefined) renameCourse(courses[i], e.target.value, e.target); });
+$('#courseRows').addEventListener('click', e => { const b=e.target.closest('[data-cdel]'); if(b) deleteCourse(courses[b.dataset.cdel]); });
+$('#coursesDlg').addEventListener('keydown', e => {
+  if(e.key!=='Enter') return; e.preventDefault();
+  if(e.target.id==='cNew') addCourse(); else if(e.target.dataset.rename!==undefined) e.target.blur();
+});
+
+// ---------- eventos ----------
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-toggle],[data-edit],[data-type],[data-view],[data-cal],[data-act],[data-day]');
+  if(!el) return;
+  const d = el.dataset;
+  if(d.toggle){ const t=tasks.find(x=>x.id===d.toggle); t.done=!t.done; t.doneAt=t.done?new Date().toISOString():null; save(); toast(t.done?'Concluída ✓':'Reaberta'); }
+  else if(d.edit){ e.stopPropagation(); openDialog(tasks.find(x=>x.id===d.edit)); }
+  else if(d.type){ state.types.has(d.type)?state.types.delete(d.type):state.types.add(d.type); render(); }
+  else if(d.view){ state.view=d.view; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===el)); render(); }
+  else if(d.cal){ const n=+d.cal; state.calMonth = n===0 ? startOfMonth(new Date()) : new Date(state.calMonth.getFullYear(), state.calMonth.getMonth()+n, 1); render(); }
+  else if(d.day){ openDialog(null, d.day); }
+  else if(d.act==='new') openDialog();
+  else if(d.act==='sample') loadSamples();
+});
+document.addEventListener('change', e => {
+  if(e.target.dataset.sub){ const [id,i]=e.target.dataset.sub.split(':'); const t=tasks.find(x=>x.id===id); t.subs[i].done=e.target.checked; save(); }
+});
+$('#newBtn').onclick = () => openDialog();
+$('#courseFilter').onchange = e => { state.course=e.target.value; render(); };
+$('#search').oninput = e => { state.q=e.target.value; render(); };
+document.addEventListener('keydown', e => {
+  if(e.key==='n' && !$('#dlg').open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); openDialog(); }
+});
+
+// ---------- backup ----------
+const handler = n => window.webkit?.messageHandlers?.[n];
+$('#exportBtn').onclick = () => {
+  const json = JSON.stringify({version:2, exportedAt:new Date().toISOString(), tasks, courses}, null, 2);
+  if(handler('exportData')) return handler('exportData').postMessage(json);
+  const blob = new Blob([json], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `agenda-mestrado-${ymd(new Date())}.json`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+};
+$('#importBtn').onclick = () => handler('importData') ? handler('importData').postMessage('') : $('#importFile').click();
+$('#importFile').onchange = async e => { const f = e.target.files[0]; if(f) window.__importData(await f.text()); e.target.value=''; };
+window.__importData = text => {
+  try {
+    const data = JSON.parse(text); const arr = Array.isArray(data) ? data : data.tasks;
+    if(!Array.isArray(arr)) throw 0;
+    if(confirm(`Importar ${arr.length} tarefas? Isso substitui as tarefas e disciplinas atuais.`)){
+      tasks = arr; courses = mergeCourses(Array.isArray(data.courses) ? data.courses : [], arr); save(); toast('Backup importado');
+    }
+  } catch { alert('Arquivo inválido.'); }
+};
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),1800); }
+
+function loadSamples(){
+  const d = n => ymd(new Date(Date.now()+n*86400000));
+  tasks = [
+    {type:'lista', title:'Lista 5 — Mecânica Quântica II', course:'Mecânica Quântica II', prio:'alta', due:d(2), time:'23:59', hours:8,
+      subs:[{text:'Questão 1 — perturbação de 2ª ordem',done:true},{text:'Questão 2 — efeito Stark',done:true},{text:'Questão 3 — estrutura fina',done:false},{text:'Questão 4 — WKB',done:false}]},
+    {type:'leitura', title:'Jackson, cap. 9 — Sistemas radiantes', course:'Eletrodinâmica Clássica', prio:'media', due:d(0), hours:3, progress:40, subs:[]},
+    {type:'artigo', title:'Artigo para o SBF — rascunho da introdução', course:'Dissertação', prio:'alta', due:d(12), hours:15,
+      subs:[{text:'Revisão bibliográfica',done:true},{text:'Introdução',done:false},{text:'Métodos',done:false},{text:'Resultados preliminares',done:false},{text:'Enviar ao orientador',done:false}]},
+    {type:'leitura', title:'Sakurai, seção 5.6 — Perturbação dependente do tempo', course:'Mecânica Quântica II', prio:'media', due:d(5), hours:2, progress:0, subs:[]},
+    {type:'lista', title:'Lista 3 — Mecânica Estatística', course:'Mecânica Estatística', prio:'media', due:d(-1), hours:6, progress:70, subs:[]},
+    {type:'outro', title:'Reunião com orientador', course:'Dissertação', prio:'baixa', due:d(4), time:'14:00', hours:1, progress:0, subs:[]},
+    {type:'artigo', title:'Relatório de qualificação', course:'Dissertação', prio:'media', due:d(45), hours:30, progress:10, subs:[]},
+  ].map(t=>({id:uid(), done:false, notes:'', createdAt:new Date().toISOString(), ...t}));
+  courses = mergeCourses(courses, tasks);
+  save(); toast('Exemplos carregados');
+}
+
+render();
+// atualiza datas relativas quando o dia vira ou a janela volta ao foco
+setInterval(render, 5*60*1000);
+window.addEventListener('focus', render);
+</script>
+</body>
+</html>
